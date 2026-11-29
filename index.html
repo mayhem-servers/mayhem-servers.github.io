@@ -1,0 +1,499 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+
+  <title>mayhem sv - l4d2</title>
+  <meta name="description" content="mayhem sv - hungarian L4D2 network">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #000;
+      --fg: #f4f4f4;
+      --muted: #929292;
+      --line: #292929;
+      --red: #b90000;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Arial, Helvetica, sans-serif;
+      animation: fadein .5s ease-in;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(980px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 56px 0 42px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo {
+      display: block;
+      width: min(100%, 560px);
+      max-height: 130px;
+      object-fit: contain;
+      margin: 0 auto 18px;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font: 12px/1.5 monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    main {
+      padding: 42px 0 70px;
+    }
+
+    section + section {
+      margin-top: 48px;
+    }
+
+    h1, h2 {
+      margin: 0 0 18px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .intro {
+      color: var(--muted);
+      font-size: 14px;
+      margin: -5px 0 20px;
+      line-height: 1.6;
+    }
+
+    .packs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .pack {
+      border: 1px solid var(--line);
+      padding: 17px 12px;
+      text-align: center;
+      font: 13px monospace;
+      letter-spacing: .04em;
+    }
+
+    .server-list {
+      border-top: 1px solid var(--line);
+    }
+
+    .server {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 22px;
+      padding: 19px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .server-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .server-ip {
+      color: var(--muted);
+      font: 13px monospace;
+      margin-bottom: 12px;
+    }
+
+    .server-details {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--muted);
+      font: 11px monospace;
+    }
+
+    .server-details span {
+      overflow-wrap: anywhere;
+    }
+
+    .server-details .detail-label {
+      color: #777;
+    }
+
+    .status {
+      color: var(--muted);
+      font: 12px monospace;
+      white-space: nowrap;
+      min-width: 125px;
+      text-align: right;
+    }
+
+    .status.online {
+      color: #eee;
+    }
+
+    .status.offline {
+      color: #888;
+    }
+
+    .connect {
+      display: inline-block;
+      padding: 10px 17px;
+      border: 1px solid #eee;
+      text-decoration: none;
+      font: 12px monospace;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      transition: background .15s, color .15s;
+      white-space: nowrap;
+    }
+
+    .connect:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    .refresh {
+      border: 0;
+      padding: 0;
+      background: none;
+      color: var(--muted);
+      font: 12px monospace;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .refresh:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 22px 0 30px;
+      color: #777;
+      text-align: center;
+      font: 11px monospace;
+      letter-spacing: .08em;
+    }
+
+    @media (max-width: 650px) {
+      header {
+        padding: 40px 0 30px;
+      }
+
+      .packs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .server {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+      }
+
+      .server-info {
+        min-width: 0;
+      }
+
+      .status {
+        grid-column: 1;
+        grid-row: 2;
+        text-align: left;
+      }
+
+      .connect {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        padding: 10px 12px;
+      }
+
+      .server-details {
+        font-size: 10px;
+      }
+    }
+
+    @keyframes fadein {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="wrap">
+    <img class="logo" src="logo.png" alt="MAYHEM">
+    <div class="tagline">formerly known as eleventh</div>
+  </header>
+
+  <main class="wrap">
+
+    <section aria-labelledby="packs-title">
+      <h1 id="packs-title">Config packs</h1>
+
+      <p class="intro">
+        Currently four config packs are available. I might add more in the future.
+      </p>
+
+      <div class="packs">
+        <div class="pack">FlowMod</div>
+        <div class="pack">NextMod</div>
+        <div class="pack">ZoneHunters</div>
+        <div class="pack">ZoneMod</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="servers-title">
+
+      <div class="section-head">
+        <h2 id="servers-title">Server list</h2>
+
+        <button class="refresh" id="refresh" type="button">
+          REFRESH ↻
+        </button>
+      </div>
+
+      <p class="intro">Select a server to connect.</p>
+
+      <div class="server-list">
+
+        <!-- SERVER 1 -->
+        <article class="server"
+          data-host="212.73.137.125"
+          data-port="27015">
+
+          <div class="server-info">
+
+            <div class="server-name">
+              🇭🇺 <span class="hostname">Loading hostname...</span>
+            </div>
+
+            <div class="server-ip">
+              212.73.137.125:27015
+            </div>
+
+            <div class="server-details">
+              <span>
+                <span class="detail-label">CAMPAIGN:</span>
+                <span class="campaign">Loading...</span>
+              </span>
+
+              <span>
+                <span class="detail-label">MAP:</span>
+                <span class="map">Loading...</span>
+              </span>
+            </div>
+
+          </div>
+
+          <div class="status" aria-live="polite">
+            Checking...
+          </div>
+
+          <a class="connect"
+             href="steam://connect/212.73.137.125:27015">
+            Connect ↗
+          </a>
+
+        </article>
+
+
+        <!-- SERVER 2 -->
+        <article class="server"
+          data-host="212.73.137.125"
+          data-port="27016">
+
+          <div class="server-info">
+
+            <div class="server-name">
+              🇭🇺 <span class="hostname">Loading hostname...</span>
+            </div>
+
+            <div class="server-ip">
+              212.73.137.125:27016
+            </div>
+
+            <div class="server-details">
+              <span>
+                <span class="detail-label">CAMPAIGN:</span>
+                <span class="campaign">Loading...</span>
+              </span>
+
+              <span>
+                <span class="detail-label">MAP:</span>
+                <span class="map">Loading...</span>
+              </span>
+            </div>
+
+          </div>
+
+          <div class="status" aria-live="polite">
+            Checking...
+          </div>
+
+          <a class="connect"
+             href="steam://connect/212.73.137.125:27016">
+            Connect ↗
+          </a>
+
+        </article>
+
+
+        <!-- SERVER 3 -->
+        <article class="server"
+          data-host="212.73.137.125"
+          data-port="27017">
+
+          <div class="server-info">
+
+            <div class="server-name">
+              🇭🇺 <span class="hostname">Loading hostname...</span>
+            </div>
+
+            <div class="server-ip">
+              212.73.137.125:27017
+            </div>
+
+            <div class="server-details">
+              <span>
+                <span class="detail-label">CAMPAIGN:</span>
+                <span class="campaign">Loading...</span>
+              </span>
+
+              <span>
+                <span class="detail-label">MAP:</span>
+                <span class="map">Loading...</span>
+              </span>
+            </div>
+
+          </div>
+
+          <div class="status" aria-live="polite">
+            Checking...
+          </div>
+
+          <a class="connect"
+             href="steam://connect/212.73.137.125:27017">
+            Connect ↗
+          </a>
+
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="wrap">
+    mayhem sv · Left 4 Dead 2 ·
+    <a href="https://discord.gg/cWvdTEbwNh">Discord</a> ·
+    <a href="https://steamcommunity.com/groups/eleventhnight">
+      Steam Group
+    </a>
+  </footer>
+
+
+  <script>
+    let refreshing = false;
+
+    async function refreshServers() {
+      if (refreshing) return;
+
+      refreshing = true;
+
+      const button = document.getElementById('refresh');
+      const rows = [...document.querySelectorAll('.server')];
+
+      button.textContent = 'CHECKING...';
+      button.disabled = true;
+
+      await Promise.all(rows.map(async row => {
+        const status = row.querySelector('.status');
+        const hostname = row.querySelector('.hostname');
+        const campaign = row.querySelector('.campaign');
+        const map = row.querySelector('.map');
+
+        const { host, port } = row.dataset;
+
+        try {
+          const response = await fetch(
+            `/api/server?host=${encodeURIComponent(host)}&port=${encodeURIComponent(port)}`,
+            { cache: 'no-store' }
+          );
+
+          if (!response.ok) {
+            throw new Error('Server unavailable');
+          }
+
+          const data = await response.json();
+
+          hostname.textContent = data.name || 'Unknown server';
+
+          if (!data.online) {
+            throw new Error('Offline');
+          }
+
+          status.textContent =
+            `${data.players}/${data.maxPlayers} PLAYERS · ONLINE`;
+
+          status.className = 'status online';
+
+          campaign.textContent = data.campaign || 'Unknown';
+          map.textContent = data.mapName || data.map || 'Unknown';
+
+        } catch (error) {
+          status.textContent = 'UNAVAILABLE';
+          status.className = 'status offline';
+
+          campaign.textContent = 'Unavailable';
+          map.textContent = 'Unavailable';
+
+          if (error.message === 'Server unavailable') {
+            hostname.textContent = 'Server unavailable';
+          }
+        }
+      }));
+
+      button.textContent = 'REFRESH ↻';
+      button.disabled = false;
+      refreshing = false;
+    }
+
+    document.getElementById('refresh')
+      .addEventListener('click', refreshServers);
+
+    refreshServers();
+
+    setInterval(refreshServers, 20000);
+  </script>
+
+</body>
+</html>
