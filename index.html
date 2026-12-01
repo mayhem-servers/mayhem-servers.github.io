@@ -422,6 +422,7 @@
 
 
  
+
 <script>
   let refreshing = false;
 
@@ -438,68 +439,81 @@
     button.textContent = 'CHECKING...';
     button.disabled = true;
 
-    await Promise.all(rows.map(async row => {
-      const status = row.querySelector('.status');
-      const hostname = row.querySelector('.hostname');
-      const campaign = row.querySelector('.campaign');
-      const map = row.querySelector('.map');
+    try {
+      await Promise.all(rows.map(async row => {
+        const status = row.querySelector('.status');
+        const hostname = row.querySelector('.hostname');
+        const campaign = row.querySelector('.campaign');
+        const map = row.querySelector('.map');
 
-      const { host, port } = row.dataset;
+        const { host, port } = row.dataset;
 
-      try {
-        const url = new URL(API_URL);
-        url.searchParams.set('host', host);
-        url.searchParams.set('port', port);
+        try {
+          const url = new URL(API_URL);
 
-        const response = await fetch(url, {
-          cache: 'no-store'
-        });
+          url.searchParams.set('host', host);
+          url.searchParams.set('port', port);
 
-        if (!response.ok) {
-          throw new Error('Server unavailable');
-        }
+          const response = await fetch(url.toString(), {
+            method: 'GET',
+            cache: 'no-store',
+            headers: {
+              'Accept': 'application/json',
+              'Cache-Control': 'no-cache'
+            }
+          });
 
-        const data = await response.json();
+          if (!response.ok) {
+            throw new Error('API unavailable');
+          }
 
-        hostname.textContent = data.name || 'Unknown server';
+          const data = await response.json();
 
-        if (!data.online) {
-          throw new Error('Offline');
-        }
+          hostname.textContent = data.name || 'Unknown server';
 
-        status.textContent =
-          `${data.players}/${data.maxPlayers} PLAYERS · ONLINE`;
+          if (!data.online) {
+            status.textContent = 'OFFLINE';
+            status.className = 'status offline';
 
-        status.className = 'status online';
+            campaign.textContent = data.campaign || 'Unavailable';
+            map.textContent = data.mapName || data.map || 'Unavailable';
 
-        campaign.textContent = data.campaign || 'Unknown';
-        map.textContent = data.mapName || data.map || 'Unknown';
+            return;
+          }
 
-      } catch (error) {
-        status.textContent = 'UNAVAILABLE';
-        status.className = 'status offline';
+          status.textContent =
+            `${data.players}/${data.maxPlayers} PLAYERS · ONLINE`;
 
-        campaign.textContent = 'Unavailable';
-        map.textContent = 'Unavailable';
+          status.className = 'status online';
 
-        if (error.message === 'Server unavailable') {
+          campaign.textContent = data.campaign || 'Unknown';
+          map.textContent = data.mapName || data.map || 'Unknown';
+
+        } catch (error) {
+          console.error(`Error checking ${host}:${port}`, error);
+
+          status.textContent = 'UNAVAILABLE';
+          status.className = 'status offline';
+
           hostname.textContent = 'Server unavailable';
+          campaign.textContent = 'Unavailable';
+          map.textContent = 'Unavailable';
         }
-      }
-    }));
-
-    button.textContent = 'REFRESH ↻';
-    button.disabled = false;
-    refreshing = false;
+      }));
+    } finally {
+      button.textContent = 'REFRESH ↻';
+      button.disabled = false;
+      refreshing = false;
+    }
   }
 
   document.getElementById('refresh')
     .addEventListener('click', refreshServers);
-
   refreshServers();
 
   setInterval(refreshServers, 20000);
 </script>
+
 
 
 </body>
