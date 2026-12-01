@@ -421,79 +421,86 @@
   </footer>
 
 
-  <script>
-    let refreshing = false;
+ 
+<script>
+  let refreshing = false;
 
-    async function refreshServers() {
-      if (refreshing) return;
+  const API_URL = 'https://api.mayhemsv.hu/api/server';
 
-      refreshing = true;
+  async function refreshServers() {
+    if (refreshing) return;
 
-      const button = document.getElementById('refresh');
-      const rows = [...document.querySelectorAll('.server')];
+    refreshing = true;
 
-      button.textContent = 'CHECKING...';
-      button.disabled = true;
+    const button = document.getElementById('refresh');
+    const rows = [...document.querySelectorAll('.server')];
 
-      await Promise.all(rows.map(async row => {
-        const status = row.querySelector('.status');
-        const hostname = row.querySelector('.hostname');
-        const campaign = row.querySelector('.campaign');
-        const map = row.querySelector('.map');
+    button.textContent = 'CHECKING...';
+    button.disabled = true;
 
-        const { host, port } = row.dataset;
+    await Promise.all(rows.map(async row => {
+      const status = row.querySelector('.status');
+      const hostname = row.querySelector('.hostname');
+      const campaign = row.querySelector('.campaign');
+      const map = row.querySelector('.map');
 
-        try {
-          const response = await fetch(
-            `/api/server?host=${encodeURIComponent(host)}&port=${encodeURIComponent(port)}`,
-            { cache: 'no-store' }
-          );
+      const { host, port } = row.dataset;
 
-          if (!response.ok) {
-            throw new Error('Server unavailable');
-          }
+      try {
+        const url = new URL(API_URL);
+        url.searchParams.set('host', host);
+        url.searchParams.set('port', port);
 
-          const data = await response.json();
+        const response = await fetch(url, {
+          cache: 'no-store'
+        });
 
-          hostname.textContent = data.name || 'Unknown server';
-
-          if (!data.online) {
-            throw new Error('Offline');
-          }
-
-          status.textContent =
-            `${data.players}/${data.maxPlayers} PLAYERS · ONLINE`;
-
-          status.className = 'status online';
-
-          campaign.textContent = data.campaign || 'Unknown';
-          map.textContent = data.mapName || data.map || 'Unknown';
-
-        } catch (error) {
-          status.textContent = 'UNAVAILABLE';
-          status.className = 'status offline';
-
-          campaign.textContent = 'Unavailable';
-          map.textContent = 'Unavailable';
-
-          if (error.message === 'Server unavailable') {
-            hostname.textContent = 'Server unavailable';
-          }
+        if (!response.ok) {
+          throw new Error('Server unavailable');
         }
-      }));
 
-      button.textContent = 'REFRESH ↻';
-      button.disabled = false;
-      refreshing = false;
-    }
+        const data = await response.json();
 
-    document.getElementById('refresh')
-      .addEventListener('click', refreshServers);
+        hostname.textContent = data.name || 'Unknown server';
 
-    refreshServers();
+        if (!data.online) {
+          throw new Error('Offline');
+        }
 
-    setInterval(refreshServers, 20000);
-  </script>
+        status.textContent =
+          `${data.players}/${data.maxPlayers} PLAYERS · ONLINE`;
+
+        status.className = 'status online';
+
+        campaign.textContent = data.campaign || 'Unknown';
+        map.textContent = data.mapName || data.map || 'Unknown';
+
+      } catch (error) {
+        status.textContent = 'UNAVAILABLE';
+        status.className = 'status offline';
+
+        campaign.textContent = 'Unavailable';
+        map.textContent = 'Unavailable';
+
+        if (error.message === 'Server unavailable') {
+          hostname.textContent = 'Server unavailable';
+        }
+      }
+    }));
+
+    button.textContent = 'REFRESH ↻';
+    button.disabled = false;
+    refreshing = false;
+  }
+
+  document.getElementById('refresh')
+    .addEventListener('click', refreshServers);
+
+  refreshServers();
+
+  setInterval(refreshServers, 20000);
+</script>
+
 
 </body>
 </html>
